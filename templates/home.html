@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Country Trust Profiles</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; color: #1f2933; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #d1d5db; padding: 0.75rem; text-align: left; }
+        th { background: #e8f3eb; }
+        a { color: #166534; }
+    </style>
+</head>
+<body>
+    <h1>Country Trust - Trail App Profiles</h1>
+    <p><a href="/api/ui/">Open Swagger API documentation</a></p>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Preferred activity</th>
+                <th>Role</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for profile in profiles %}
+            <tr>
+                <td>{{ profile.id }}</td>
+                <td>{{ profile.username }}</td>
+                <td>{{ profile.email }}</td>
+                <td>{{ profile.first_name }} {{ profile.last_name }}</td>
+                <td>{{ profile.location or "-" }}</td>
+                <td>{{ profile.preferred_activity or "-" }}</td>
+                <td>{{ profile.role.name }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7">No profiles found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    image: profile-service:latest
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+      SQL_SERVER: ${SQL_SERVER:-}
+      SQL_DATABASE: ${SQL_DATABASE:-}
+      SQL_USERNAME: ${SQL_USERNAME:-}
+      SQL_PASSWORD: ${SQL_PASSWORD:-}
+      SQL_ODBC_DRIVER: ${SQL_ODBC_DRIVER:-ODBC Driver 18 for SQL Server}
+      SQL_ENCRYPT: ${SQL_ENCRYPT:-yes}
+      SQL_TRUST_SERVER_CERTIFICATE: ${SQL_TRUST_SERVER_CERTIFICATE:-no}
+      SQLITE_DB_PATH: /data/people.db
+      AUTH_TIMEOUT_SECONDS: ${AUTH_TIMEOUT_SECONDS:-10}
+    volumes:
+      - app-data:/data
+    restart: unless-stopped
+
+volumes:
+  app-data:
