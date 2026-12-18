@@ -1,0 +1,93 @@
+CREATE OR ALTER PROCEDURE dbo.AddTaskUser
+    @UserID int,
+    @UserName varchar(50),
+    @Email varchar(100),
+    @Forename varchar(50),
+    @Surname varchar(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.USERID WHERE UserID = @UserID)
+    BEGIN
+        IF COLUMNPROPERTY(OBJECT_ID(N'dbo.USERID'), 'UserID', 'IsIdentity') = 1
+        BEGIN
+            SET IDENTITY_INSERT dbo.USERID ON;
+            INSERT INTO dbo.USERID (UserID, UserName, Email, Forename, Surname)
+            VALUES (@UserID, @UserName, @Email, @Forename, @Surname);
+            SET IDENTITY_INSERT dbo.USERID OFF;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO dbo.USERID (UserID, UserName, Email, Forename, Surname)
+            VALUES (@UserID, @UserName, @Email, @Forename, @Surname);
+        END
+    END
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.GetUsersBelowId
+    @MaximumUserID int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT UserID, UserName, Email, Forename, Surname, CreatedAt
+    FROM dbo.USERID
+    WHERE UserID < @MaximumUserID
+    ORDER BY UserID;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.DeleteUsersAboveId
+    @MinimumUserID int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE ua
+    FROM dbo.USERID_ACTIVITY AS ua
+    INNER JOIN dbo.USERID AS u ON u.UserID = ua.UserID
+    WHERE u.UserID > @MinimumUserID;
+
+    DELETE FROM dbo.USERID
+    WHERE UserID > @MinimumUserID;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.DeleteUsersWithLongForenames
+    @MinimumLength int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE ua
+    FROM dbo.USERID_ACTIVITY AS ua
+    INNER JOIN dbo.USERID AS u ON u.UserID = ua.UserID
+    WHERE LEN(u.Forename) > @MinimumLength;
+
+    DELETE FROM dbo.USERID
+    WHERE LEN(Forename) > @MinimumLength;
+END;
+GO
+
+EXEC dbo.AddTaskUser
+    @UserID = 1435,
+    @UserName = 'Lauren',
+    @Email = 'Lauren@gmail.com',
+    @Forename = 'Lauren',
+    @Surname = 'Banks';
+
+EXEC dbo.AddTaskUser
+    @UserID = 2346,
+    @UserName = 'Mike',
+    @Email = 'Mike@mail.com',
+    @Forename = 'Mike',
+    @Surname = 'Stephens';
+
+EXEC dbo.GetUsersBelowId @MaximumUserID = 3000;
+EXEC dbo.DeleteUsersAboveId @MinimumUserID = 3000;
+EXEC dbo.DeleteUsersWithLongForenames @MinimumLength = 8;
+
+SELECT * FROM dbo.USERID ORDER BY UserID;
+GO

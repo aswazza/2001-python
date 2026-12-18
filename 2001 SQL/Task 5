@@ -1,0 +1,19 @@
+CREATE OR ALTER VIEW dbo.UserActivityView
+AS
+SELECT
+    u.UserID,
+    u.UserName,
+    u.Forename,
+    u.Surname,
+    a.ActivityName,
+    a.PreferredActivities,
+    l.LocationName,
+    l.Postcode
+FROM dbo.USERID AS u
+INNER JOIN dbo.USERID_ACTIVITY AS ua ON ua.UserID = u.UserID
+INNER JOIN dbo.ACTIVITY AS a ON a.ActivityID = ua.ActivityID
+INNER JOIN dbo.LOCATION AS l ON l.LocationID = a.LocationID;
+GO
+
+SELECT * FROM dbo.UserActivityView ORDER BY UserID, ActivityName;
+GO
